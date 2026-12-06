@@ -17,6 +17,17 @@ jobs:
             autoconf libtool pkg-config zlib1g-dev libncurses5-dev \
             libncursesw5-dev libtinfo5 cmake libffi-dev libssl-dev
 
+      # WAJIB: apt install openjdk-17 saja tidak cukup — runner ubuntu-22.04
+      # default-nya tetap Java 11 (temurin-11) di JAVA_HOME/PATH, sementara
+      # Android Gradle Plugin butuh Java 17 (run 4 gagal: "Android Gradle
+      # plugin requires Java 17 to run. You are currently using Java 11").
+      # setup-java mengatur JAVA_HOME + PATH ke JDK 17 secara eksplisit.
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
       - name: Install Buildozer
         run: |
           pip install --upgrade pip
