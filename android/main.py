@@ -104,7 +104,7 @@ class AuditScreen(Screen):
         grid = self.results_grid
         grid.clear_widgets()
         if res.get("error"):
-            self.status.text = "Gagal: " + res["error"]
+            self.status.text = "Gagal — lihat detail di bawah."
             grid.add_widget(wrapped_label("Error: " + res["error"],
                                           SEV_COLORS["HIGH"]))
             return
