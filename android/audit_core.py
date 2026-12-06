@@ -1,7 +1,9 @@
 """Logika inti TG MiniApp Audit — dipakai aplikasi Android (Kivy).
 
 Diadaptasi dari audit.py dan validate_initdata.py (alat CLI).
-Stdlib only — tanpa dependensi baru.
+Stdlib + certifi (bundle CA, supaya HTTPS jalan di Android — Python di
+Android tidak menemukan CA store sistem, jadi tanpa ini semua HTTPS
+gagal "unable to get local issuer certificate").
 
 Aturan pakai: hanya audit Mini App milikmu sendiri, atau yang kamu punya
 izin tertulis untuk mengujinya. Audit ini pasif (read-only): hanya membaca
@@ -13,17 +15,27 @@ import hashlib
 import hmac
 import json
 import re
+import ssl
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
 from html.parser import HTMLParser
 
-VERSION = "1.0.0"
+VERSION = "1.0.1"
 UA = "TG-MiniApp-Audit/1.0 (security audit, read-only)"
 MAX_SCRIPTS = 10
 MAX_JS_BYTES = 1_000_000
 TIMEOUT = 15
+
+# Konteks SSL: di Android, Python tidak menemukan CA store sistem, jadi
+# semua HTTPS gagal ("unable to get local issuer certificate"). Pakai
+# bundle CA dari certifi bila tersedia; kalau tidak, pakai default.
+try:
+    import certifi
+    _SSL_CTX = ssl.create_default_context(cafile=certifi.where())
+except ImportError:  # komputer biasa: pakai CA store sistem
+    _SSL_CTX = ssl.create_default_context()
 
 # ---------------------------------------------------------------- pola
 BOT_TOKEN_RE = re.compile(r"\b\d{8,10}:[A-Za-z0-9_-]{35}\b")
@@ -62,7 +74,7 @@ class _LinkParser(HTMLParser):
 
 def fetch(url):
     req = urllib.request.Request(url, headers={"User-Agent": UA})
-    with urllib.request.urlopen(req, timeout=TIMEOUT) as resp:
+    with urllib.request.urlopen(req, timeout=TIMEOUT, context=_SSL_CTX) as resp:
         raw = resp.read()
         return resp.status, resp.geturl(), dict(resp.headers), raw
 
