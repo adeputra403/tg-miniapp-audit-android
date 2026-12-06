@@ -13,8 +13,8 @@ package.name = tgminiaudit
 package.domain = org.kyrito
 source.dir = .
 source.include_exts = py
-version = 1.0.0
-requirements = python3,kivy==2.3.0
+version = 1.0.1
+requirements = python3,kivy==2.3.0,certifi
 orientation = portrait
 fullscreen = 0
 android.permissions = INTERNET
