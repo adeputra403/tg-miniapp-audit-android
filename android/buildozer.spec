@@ -23,6 +23,13 @@ android.minapi = 21
 android.ndk = 25b
 android.sdk = 33
 android.accept_sdk_license = True
+# Pin p4a ke rilis 2024.01.21 (Python 3.11.5 + Kivy 2.3.0): p4a master
+# membangun Python 3.14.2, sementara resep Kivy-nya membatasi Cython
+# ke <=3.0.12 — Cython itu menghasilkan kode C yang memanggil
+# _PyLong_AsByteArray dengan 5 argumen, padahal header Python 3.14
+# mendeklarasikannya dengan 6 argumen, sehingga kompilasi Kivy gagal.
+# Kombinasi 2024.01.21 adalah stack standar yang sudah terbukti jalan.
+p4a.branch = v2024.01.21
 
 [buildozer]
 log_level = 2
